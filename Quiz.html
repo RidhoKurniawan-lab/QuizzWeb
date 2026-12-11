@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Soal — JSON Runner</title>
+  <style>
+    :root {
+      --bg-base: #121316;
+      --bg-surface: #191b20;
+      --bg-elevated: #21242b;
+      --border: #2c303a;
+      --border-focus: #52596b;
+      --text-primary: #eceef2;
+      --text-secondary: #989fab;
+      --text-muted: #646b78;
+      --accent: #d97736;
+      --accent-hover: #e58647;
+      --accent-soft: rgba(217, 119, 54, 0.12);
+      --correct: #3b9c6e;
+      --correct-soft: rgba(59, 156, 110, 0.12);
+      --wrong: #cf4e4e;
+      --wrong-soft: rgba(207, 78, 78, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    header span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Typography & Labels */
+    .label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Inputs & Buttons */
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--border-focus);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .file-label {
+      appearance: none;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 9px 15px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover, .file-label:hover {
+      background-color: #282c34;
+      border-color: var(--border-focus);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #121316;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .error-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      background-color: var(--wrong-soft);
+      border: 1px solid rgba(207, 78, 78, 0.35);
+      border-radius: 5px;
+      color: #f08e8e;
+      font-size: 0.83rem;
+      font-family: var(--font-mono);
+    }
+
+    /* Quiz Stage */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background-color: var(--bg-base);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .option-item:hover {
+      border-color: var(--border-focus);
+      background-color: #16181c;
+    }
+
+    .option-item.selected {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .option-key {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-item.selected .option-key {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .option-label {
+      font-size: 0.94rem;
+      color: var(--text-primary);
+    }
+
+    .short-input {
+      width: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+
+    .short-input:focus {
+      border-color: var(--accent);
+    }
+
+    .nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-dot {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background-color: var(--bg-base);
+      color: var(--text-muted);
+    }
+
+    .nav-dot.answered {
+      color: var(--text-primary);
+      border-color: var(--border-focus);
+    }
+
+    .nav-dot.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+    }
+
+    /* Result Stage */
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 20px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-big {
+      font-size: 2rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+    }
+
+    .score-detail {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .review-card {
+      background-color: var(--bg-base);
+      border: 1px solid var(--border);
+      border-left-width: 3px;
+      border-radius: 5px;
+      padding: 15px 16px;
+    }
+
+    .review-card.is-correct {
+      border-left-color: var(--correct);
+    }
+
+    .review-card.is-wrong {
+      border-left-color: var(--wrong);
+    }
+
+    .review-q {
+      font-size: 0.93rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .review-ans {
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-secondary);
+    }
+
+    .tag-correct {
+      color: #67c597;
+    }
+
+    .tag-wrong {
+      color: #ea7d7d;
+    }
+
+    .review-exp {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="app-title">Latihan Soal</h1>
+      <span id="header-status">IDLE</span>
+    </header>
+
+    <!-- VIEW 1: IMPORT -->
+    <section id="view-import" class="panel">
+      <label class="label" for="json-input">Tempel JSON soal atau unggah file .json</label>
+      <textarea id="json-input" spellcheck="false" placeholder='[
+  {
+    "question": "Tulis pertanyaan di sini...",
+    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D"],
+    "answer": 0,
+    "explanation": "Pembahasan singkat (opsional)"
+  }
+]'></textarea>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="shuffle-toggle" />
+        <span>Acak urutan soal sebelum mulai</span>
+      </label>
+
+      <div id="error-box" class="error-box hidden"></div>
+
+      <div class="toolbar">
+        <div class="btn-group">
+          <label class="file-label" for="file-input">Pilih File .json</label>
+          <input type="file" id="file-input" accept=".json,application/json" />
+          <button type="button" id="btn-load-sample">Muat Contoh Soal</button>
+        </div>
+        <button type="button" class="primary" id="btn-start">Mulai Sesi</button>
+      </div>
+      <p class="hint">Pintasan keyboard saat mengerjakan: tombol 1–4 untuk memilih opsi, Panah Kiri/Kanan untuk pindah soal.</p>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="view-quiz" class="panel hidden">
+      <div class="quiz-meta">
+        <span id="q-counter">Soal 1 / 1</span>
+        <span id="q-answered-count">Terjawab: 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="question-text" class="question-text"></div>
+      <div id="answer-area"></div>
+
+      <div class="quiz-footer">
+        <button type="button" id="btn-prev">Sebelumnya</button>
+        <div class="btn-group">
+          <button type="button" id="btn-next">Berikutnya</button>
+          <button type="button" class="primary hidden" id="btn-submit">Selesai & Nilai</button>
+        </div>
+      </div>
+
+      <div id="nav-grid" class="nav-grid"></div>
+    </section>
+
+    <!-- VIEW 3: RESULT -->
+    <section id="view-result" class="panel hidden">
+      <div class="score-header">
+        <div>
+          <div class="label" style="margin-bottom: 2px;">Skor Akhir</div>
+          <div class="score-big" id="score-percent">0%</div>
+        </div>
+        <div class="score-detail" id="score-fraction">0 / 0 Benar</div>
+      </div>
+
+      <div class="filter-bar">
+        <label class="checkbox-row" style="margin-top: 0;">
+          <input type="checkbox" id="only-wrong-toggle" />
+          <span>Tampilkan yang salah saja</span>
+        </label>
+        <div class="btn-group">
+          <button type="button" id="btn-retry-wrong" class="hidden">Ulangi Soal Salah</button>
+          <button type="button" id="btn-retry-all">Ulangi Semua</button>
+          <button type="button" class="primary" id="btn-new-json">Ganti Soal</button>
+        </div>
+      </div>
+
+      <div id="review-list" class="review-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const SAMPLE_DATA = {
+      title: "Latihan Dasar HTTP & REST API",
+      questions: [
+        {
+          question: "Status code HTTP mana yang menandakan resource baru berhasil dibuat setelah request POST?",
+          options: ["200 OK", "201 Created", "204 No Content", "302 Found"],
+          answer: 1,
+          explanation: "201 Created menunjukkan request berhasil dan menghasilkan resource baru di server."
+        },
+        {
+          question: "Method HTTP mana yang bersifat idempotent tetapi umumnya digunakan untuk mengganti seluruh representasi resource?",
+          options: ["POST", "PATCH", "PUT", "CONNECT"],
+          answer: 2,
+          explanation: "PUT mengganti resource secara utuh dan bersifat idempotent jika dipanggil berulang kali dengan payload yang sama."
+        },
+        {
+          type: "short",
+          question: "Sebutkan header HTTP standar yang digunakan klien untuk mengirim bearer token autentikasi.",
+          acceptedAnswers: ["Authorization", "authorization"],
+          explanation: "Header Authorization digunakan dengan format: Authorization: Bearer <token>."
+        },
+        {
+          question: "Apa perbedaan utama antara status code 401 dan 403?",
+          options: [
+            "401 untuk error server, 403 untuk error klien",
+            "401 belum terautentikasi, 403 terautentikasi tetapi tidak punya hak akses",
+            "401 method salah, 403 URL tidak ditemukan",
+            "Tidak ada perbedaan fungsional"
+          ],
+          answer: 1,
+          explanation: "401 Unauthorized berarti identitas belum valid/belum login, sedangkan 403 Forbidden berarti akses ditolak meski identitas sudah diketahui."
+        }
+      ]
+    };
+
+    // State aplikasi
+    let state = {
+      title: "Latihan Soal",
+      questions: [],
+      currentIndex: 0,
+      userAnswers: {},
+      lastResults: []
+    };
+
+    // Referensi DOM
+    const el = {
+      appTitle: document.getElementById("app-title"),
+      headerStatus: document.getElementById("header-status"),
+      viewImport: document.getElementById("view-import"),
+      viewQuiz: document.getElementById("view-quiz"),
+      viewResult: document.getElementById("view-result"),
+      jsonInput: document.getElementById("json-input"),
+      fileInput: document.getElementById("file-input"),
+      shuffleToggle: document.getElementById("shuffle-toggle"),
+      errorBox: document.getElementById("error-box"),
+      btnLoadSample: document.getElementById("btn-load-sample"),
+      btnStart: document.getElementById("btn-start"),
+      qCounter: document.getElementById("q-counter"),
+      qAnsweredCount: document.getElementById("q-answered-count"),
+      progressFill: document.getElementById("progress-fill"),
+      questionText: document.getElementById("question-text"),
+      answerArea: document.getElementById("answer-area"),
+      btnPrev: document.getElementById("btn-prev"),
+      btnNext: document.getElementById("btn-next"),
+      btnSubmit: document.getElementById("btn-submit"),
+      navGrid: document.getElementById("nav-grid"),
+      scorePercent: document.getElementById("score-percent"),
+      scoreFraction: document.getElementById("score-fraction"),
+      onlyWrongToggle: document.getElementById("only-wrong-toggle"),
+      btnRetryWrong: document.getElementById("btn-retry-wrong"),
+      btnRetryAll: document.getElementById("btn-retry-all"),
+      btnNewJson: document.getElementById("btn-new-json"),
+      reviewList: document.getElementById("review-list")
+    };
+
+    function switchView(name) {
+      el.viewImport.classList.add("hidden");
+      el.viewQuiz.classList.add("hidden");
+      el.viewResult.classList.add("hidden");
+
+      if (name === "import") {
+        el.viewImport.classList.remove("hidden");
+        el.headerStatus.textContent = "IMPORT";
+      } else if (name === "quiz") {
+        el.viewQuiz.classList.remove("hidden");
+        el.headerStatus.textContent = "SESI AKTIF";
+      } else if (name === "result") {
+        el.viewResult.classList.remove("hidden");
+        el.headerStatus.textContent = "SELESAI";
+      }
+    }
+
+    function showError(msg) {
+      el.errorBox.textContent = msg;
+      el.errorBox.classList.remove("hidden");
+    }
+
+    function clearError() {
+      el.errorBox.textContent = "";
+      el.errorBox.classList.add("hidden");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function parseAndValidate(rawText) {
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error("Format JSON tidak valid: " + e.message);
+      }
+
+      let title = "Latihan Soal";
+      let rawList = [];
+
+      if (Array.isArray(parsed)) {
+        rawList = parsed;
+      } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.questions)) {
+        rawList = parsed.questions;
+        if (typeof parsed.title === "string" && parsed.title.trim()) {
+          title = parsed.title.trim();
+        }
+      } else {
+        throw new Error("JSON harus berupa array soal [...] atau objek dengan properti 'questions'.");
+      }
+
+      if (rawList.length === 0) {
+        throw new Error("Daftar soal kosong.");
+      }
+
+      const normalized = rawList.map((item, idx) => {
+        const num = idx + 1;
+        const qText = item.question || item.prompt;
+        if (!qText || typeof qText !== "string") {
+          throw new Error(`Soal #${num} tidak memiliki teks 'question'.`);
+        }
+
+        const isShort = item.type === "short" || Array.isArray(item.acceptedAnswers);
+
+        if (isShort) {
+          if (!Array.isArray(item.acceptedAnswers) || item.acceptedAnswers.length === 0) {
+            throw new Error(`Soal isian #${num} wajib memiliki array 'acceptedAnswers'.`);
+          }
+          return {
+            id: item.id ?? `q_${idx}`,
+            type: "short",
+            question: qText,
+            acceptedAnswers: item.acceptedAnswers.map(a => String(a).trim()),
+            explanation: item.explanation || ""
+          };
+        }
+
+        if (!Array.isArray(item.options) || item.options.length < 2) {
+          throw new Error(`Soal pilihan ganda #${num} minimal harus punya 2 'options'.`);
+        }
+
+        let ansIndex = typeof item.answer === "number" ? item.answer : item.answerIndex;
+        if (typeof item.answer === "string" && isNaN(Number(item.answer))) {
+          ansIndex = item.options.findIndex(opt => opt.trim() === item.answer.trim());
+        } else if (typeof ansIndex === "string") {
+          ansIndex = Number(ansIndex);
+        }
+
+        if (typeof ansIndex !== "number" || ansIndex < 0 || ansIndex >= item.options.length) {
+          throw new Error(`Kunci jawaban pada soal #${num} tidak valid.`);
+        }
+
+        return {
+          id: item.id ?? `q_${idx}`,
+          type: "mcq",
+          question: qText,
+          options: item.options.map(String),
+          answer: ansIndex,
+          explanation: item.explanation || ""
+        };
+      });
+
+      return { title, questions: normalized };
+    }
+
+    function startQuiz(questionsList, title) {
+      state.title = title || state.title;
+      state.questions = el.shuffleToggle.checked ? shuffleArray(questionsList) : [...questionsList];
+      state.currentIndex = 0;
+      state.userAnswers = {};
+      el.appTitle.textContent = state.title;
+      switchView("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const total = state.questions.length;
+      const idx = state.currentIndex;
+      const q = state.questions[idx];
+      const answeredTotal = Object.keys(state.userAnswers).filter(k => {
+        const val = state.userAnswers[k];
+        return val !== undefined && val !== null && String(val).trim() !== "";
+      }).length;
+
+      el.qCounter.textContent = `Soal ${idx + 1} / ${total}`;
+      el.qAnsweredCount.textContent = `Terjawab: ${answeredTotal}`;
+      el.progressFill.style.width = `${((idx + 1) / total) * 100}%`;
+      el.questionText.textContent = q.question;
+
+      el.answerArea.innerHTML = "";
+
+      if (q.type === "short") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "short-input";
+        input.placeholder = "Ketik jawaban lalu tekan Enter atau lanjut...";
+        input.value = state.userAnswers[idx] || "";
+        input.addEventListener("input", (e) => {
+          state.userAnswers[idx] = e.target.value;
+          updateNavMeta();
+        });
+        el.answerArea.appendChild(input);
+        setTimeout(() => input.focus(), 10);
+      } else {
+        const list = document.createElement("div");
+        list.className = "options-list";
+        const keys = ["A", "B", "C", "D", "E", "F"];
+
+        q.options.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-item" + (state.userAnswers[idx] === optIdx ? " selected" : "");
+
+          const keyBadge = document.createElement("span");
+          keyBadge.className = "option-key";
+          keyBadge.textContent = keys[optIdx] || String(optIdx + 1);
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "option-label";
+          labelSpan.textContent = optText;
+
+          btn.appendChild(keyBadge);
+          btn.appendChild(labelSpan);
+
+          btn.addEventListener("click", () => {
+            state.userAnswers[idx] = optIdx;
+            renderQuestion();
+          });
+
+          list.appendChild(btn);
+        });
+
+        el.answerArea.appendChild(list);
+      }
+
+      // Tombol navigasi
+      el.btnPrev.disabled = idx === 0;
+      const isLast = idx === total - 1;
+      el.btnNext.classList.toggle("hidden", isLast);
+      el.btnSubmit.classList.toggle("hidden", !isLast);
+
+      renderNavGrid();
+    }
+
+    function updateNavMeta() {
+      const answeredTotal = Object.keys(state.userAnswers).filter(k => {
+        const val = state.userAnswers[k];
+        return val !== undefined && val !== null && String(val).trim() !== "";
+      }).length;
+      el.qAnsweredCount.textContent = `Terjawab: ${answeredTotal}`;
+      renderNavGrid();
+    }
+
+    function renderNavGrid() {
+      el.navGrid.innerHTML = "";
+      state.questions.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "nav-dot";
+        dot.textContent = idx + 1;
+
+        const val = state.userAnswers[idx];
+        const hasAnswer = val !== undefined && val !== null && String(val).trim() !== "";
+
+        if (hasAnswer) dot.classList.add("answered");
+        if (idx === state.currentIndex) dot.classList.add("active");
+
+        dot.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderQuestion();
+        });
+
+        el.navGrid.appendChild(dot);
+      });
+    }
+
+    function evaluateQuiz() {
+      let correctCount = 0;
+
+      state.lastResults = state.questions.map((q, idx) => {
+        const userAns = state.userAnswers[idx];
+        let isCorrect = false;
+        let userText = "Tidak dijawab";
+        let correctText = "";
+
+        if (q.type === "short") {
+          const cleanUser = typeof userAns === "string" ? userAns.trim() : "";
+          if (cleanUser) userText = cleanUser;
+          correctText = q.acceptedAnswers.join(" / ");
+          isCorrect = q.acceptedAnswers.some(
+            acc => acc.toLowerCase() === cleanUser.toLowerCase()
+          );
+        } else {
+          if (typeof userAns === "number" && q.options[userAns] !== undefined) {
+            userText = q.options[userAns];
+          }
+          correctText = q.options[q.answer];
+          isCorrect = userAns === q.answer;
+        }
+
+        if (isCorrect) correctCount++;
+
+        return {
+          rawQuestion: q,
+          question: q.question,
+          isCorrect,
+          userText,
+          correctText,
+          explanation: q.explanation
+        };
+      });
+
+      const total = state.questions.length;
+      const percent = Math.round((correctCount / total) * 100);
+
+      el.scorePercent.textContent = `${percent}%`;
+      el.scoreFraction.textContent = `${correctCount} / ${total} Benar`;
+
+      const wrongCount = total - correctCount;
+      el.btnRetryWrong.classList.toggle("hidden", wrongCount === 0);
+      el.onlyWrongToggle.checked = false;
+
+      renderReviewList();
+      switchView("result");
+    }
+
+    function renderReviewList() {
+      const onlyWrong = el.onlyWrongToggle.checked;
+      el.reviewList.innerHTML = "";
+
+      const items = onlyWrong
+        ? state.lastResults.filter(r => !r.isCorrect)
+        : state.lastResults;
+
+      if (items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.textContent = "Tidak ada jawaban yang salah.";
+        el.reviewList.appendChild(empty);
+        return;
+      }
+
+      items.forEach((res) => {
+        const card = document.createElement("div");
+        card.className = "review-card " + (res.isCorrect ? "is-correct" : "is-wrong");
+
+        const qEl = document.createElement("div");
+        qEl.className = "review-q";
+        qEl.textContent = res.question;
+
+        const ansBox = document.createElement("div");
+        ansBox.className = "review-ans";
+
+        const userLine = document.createElement("div");
+        userLine.innerHTML = `Jawaban kamu: <span class="${res.isCorrect ? "tag-correct" : "tag-wrong"}"></span>`;
+        userLine.querySelector("span").textContent = res.userText;
+        ansBox.appendChild(userLine);
+
+        if (!res.isCorrect) {
+          const keyLine = document.createElement("div");
+          keyLine.innerHTML = `Kunci jawaban: <span class="tag-correct"></span>`;
+          keyLine.querySelector("span").textContent = res.correctText;
+          ansBox.appendChild(keyLine);
+        }
+
+        card.appendChild(qEl);
+        card.appendChild(ansBox);
+
+        if (res.explanation) {
+          const expEl = document.createElement("div");
+          expEl.className = "review-exp";
+          expEl.textContent = res.explanation;
+          card.appendChild(expEl);
+        }
+
+        el.reviewList.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    el.btnLoadSample.addEventListener("click", () => {
+      clearError();
+      el.jsonInput.value = JSON.stringify(SAMPLE_DATA, null, 2);
+    });
+
+    el.fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      clearError();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        el.jsonInput.value = ev.target.result;
+      };
+      reader.onerror = () => showError("Gagal membaca file.");
+      reader.readAsText(file);
+    });
+
+    el.btnStart.addEventListener("click", () => {
+      clearError();
+      const raw = el.jsonInput.value.trim();
+      if (!raw) {
+        showError("Masukkan data JSON terlebih dahulu atau klik 'Muat Contoh Soal'.");
+        return;
+      }
+      try {
+        const { title, questions } = parseAndValidate(raw);
+        startQuiz(questions, title);
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    el.btnPrev.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    el.btnNext.addEventListener("click", () => {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    el.btnSubmit.addEventListener("click", evaluateQuiz);
+
+    el.onlyWrongToggle.addEventListener("change", renderReviewList);
+
+    el.btnRetryAll.addEventListener("click", () => {
+      startQuiz(state.questions, state.title);
+    });
+
+    el.btnRetryWrong.addEventListener("click", () => {
+      const wrongQuestions = state.lastResults
+        .filter(r => !r.isCorrect)
+        .map(r => r.rawQuestion);
+      if (wrongQuestions.length > 0) {
+        startQuiz(wrongQuestions, `${state.title} (Remedial)`);
+      }
+    });
+
+    el.btnNewJson.addEventListener("click", () => {
+      el.appTitle.textContent = "Latihan Soal";
+      switchView("import");
+    });
+
+    // Pintasan keyboard saat mengerjakan quiz
+    document.addEventListener("keydown", (e) => {
+      if (el.viewQuiz.classList.contains("hidden")) return;
+      if (document.activeElement.tagName === "INPUT") {
+        if (e.key === "Enter" && state.currentIndex < state.questions.length - 1) {
+          state.currentIndex++;
+          renderQuestion();
+        }
+        return;
+      }
+
+      const q = state.questions[state.currentIndex];
+      if (q.type === "mcq" && ["1", "2", "3", "4", "5", "6"].includes(e.key)) {
+        const optIdx = Number(e.key) - 1;
+        if (optIdx < q.options.length) {
+          state.userAnswers[state.currentIndex] = optIdx;
+          renderQuestion();
+        }
+      } else if (e.key === "ArrowRight" && state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
